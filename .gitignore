@@ -1,0 +1,6 @@
+node_modules/
+.sdk-preview/
+*.tgz
+*.techypadplugin
+.env*
+.npmrc

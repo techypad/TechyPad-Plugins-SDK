@@ -1,137 +1,138 @@
-<div align="center">
-  <img src="https://cdn.techypad.in/images/logo.png" alt="TechyPad Logo" width="200"/>
-</div>
+# TechyPad JavaScript SDK
 
-# 🚀 TechyPad Plugins SDK
+Build a key that counts presses, try it without hardware and package it locally.
+This preview uses schema 2. Existing native and script plugins keep their original format. See the [legacy guide](https://github.com/techypad/TechyPad-Plugins-SDK/blob/main/LEGACY.md).
 
-Welcome to the TechyPad Plugins SDK! TechyPad supports two types of plugins:
-1. **Script-based Plugins** (Easy/Elgato-style) - Run any script or command. Use this for 90% of use cases.
-2. **Native C++ Plugins** (Advanced) - Full control, custom UI settings, and deep integration.
+## Get the preview
 
-> [!IMPORTANT]
-> **Security & Publishing Policy**
-> To protect TechyPad users from malware, we **do not** accept pre-compiled `.dll` or `.techypadplugin` files directly. 
-> * **Script Plugins:** Submit your raw scripts and `manifest.json`.
-> * **Native Plugins:** Submit a link to your open-source GitHub repository. The TechyPad team will review your C++ code, compile it, and officially sign/hash it for distribution.
-> 
-> 📤 **Submit your plugins at:** [submit.techypad.in](https://submit.techypad.in)
-> 🛒 **Approved plugins will be available on:** [marketplace.techypad.in](https://marketplace.techypad.in)
+The CLI creates and packages projects. The optional SDK provides validation,
+simulation and TypeScript declarations. Both use Node.js 22 or newer. Use Node.js
+24 to reproduce the checks below.
 
-> [!WARNING]
-> **User Disclaimer & Integrity Verification**
-> For your safety, ONLY install plugins downloaded from the official [marketplace.techypad.in](https://marketplace.techypad.in). TechyPad is not responsible for third-party plugins downloaded from unverified sources. 
-> 
-> All officially published `.techypadplugin` files are secured with a cryptographic API hash. When a user installs a plugin, the TechyPad application automatically verifies this hash during the extraction process to guarantee that the plugin has not been tampered with or modified by a malicious third party.
+From the root of the [SDK repository](https://github.com/techypad/TechyPad-Plugins-SDK),
+build both local archives without publishing. Start with a fresh checkout.
 
----
+~~~sh
+npm test
+node stage-sdk.mjs .sdk-preview
+npm pack --offline --ignore-scripts
+npm pack ./.sdk-preview --offline --ignore-scripts
+~~~
 
-## 1. Script-based Plugins (The Easy Way)
+The simulator tests skip when the desktop helper is unavailable. Copy the two
+archives into a new directory and use the commands below. After the public beta
+is released, you can instead install with
+`npm install --save-dev @techypad/cli@beta @techypad/sdk@beta`.
 
-Script plugins are just folders containing your code and a `manifest.json`. No compiling is required! This is the highly recommended approach for most developers.
+## Create your first plugin
 
-### Step 1: Create a Folder
-Create a new folder in `C:\Users\YOURNAME\Desktop\TechyPad\plugins\` (or wherever your TechyPad is installed).
-Example: `plugins/my-smart-light/`
+Use Node.js 24 and the two local preview archives in an empty directory.
+Neither package requires registry access. The CLI works without the optional SDK library.
 
-### Step 2: Create `manifest.json`
-Inside your folder, create a file named `manifest.json`. This tells TechyPad about your plugin. Here is a complete template you can copy and paste:
+~~~sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./techypad-cli-0.1.0.tgz ./techypad-sdk-0.1.0.tgz
+npx --offline techypad create
+~~~
 
-```json
-{
-    "id": "com.user.my_plugin",
-    "name": "My Smart Light",
-    "version": "1.0.0",
-    "author": "Your Name",
-    "type": "script",
-    "actions": [
-        {
-            "id": "toggle_light",
-            "name": "Toggle Light",
-            "description": "Runs a python script to toggle light",
-            "command": "python run.py toggle",
-            "icon": "icon.png"
-        }
-    ]
+Accept the defaults for a project named `counter`. For a script or AI assistant,
+use this command instead of the wizard. Choose a new directory for each project.
+
+~~~sh
+npx --offline techypad create counter --yes --name Counter --id com.example.counter
+npx --offline techypad validate counter
+~~~
+
+## Try a press
+
+Set `TECHYPAD_JS_HOST` to the absolute path of the trusted TechyPadJsHost
+executable from your desktop build. Windows uses TechyPadJsHost.exe.
+Only the simulator needs this variable.
+
+~~~sh
+npx --offline techypad dev counter
+~~~
+
+Enter `press count` twice. Expect `count1 (odd)` then `count2 (even)`.
+Edit `counter/index.js`, save and press again to reload. Enter `quit` to exit.
+If you change the plugin ID, restart the simulator.
+
+To try a different label, replace the contents of `index.js` with this handler.
+
+~~~js
+export function onPress(context) {
+  context.setTitle("Hello " + context.actionId)
 }
-```
+~~~
 
-### Step 3: Create your Script (`run.py`)
-You can use Python, Batch (`.bat`), or PowerShell. Here is a starter template for `run.py` that you can copy and paste into your folder:
+The handler receives the selected action ID and sets the key title.
+Keep it self-contained. The host provides no Node.js modules or browser APIs.
+Runtime state resets on reload.
 
-```python
-import sys
+## Link the desktop app
 
-def toggle_light():
-    print("Light toggled!")
-    # Add your smart home API code here
+1. Enable Developer Mode under **Settings > Developer**. Only run projects you trust.
+   The preview does not provide a complete operating system sandbox.
+2. Choose **Link project** and select the counter folder. Authorize one project per session.
+3. In a spare profile, assign **Plugins > [Dev] Counter > Count** to a single press.
+   Save and press the key. With the edited handler the desktop title becomes **Hello count**.
+4. Unlink and disable Developer Mode when finished. The source stays on disk.
+   Existing assignments need the project linked again after exit.
 
-if __name__ == "__main__":
-    # TechyPad passes the action ID as the first argument
-    if len(sys.argv) > 1:
-        action = sys.argv[1]
-        
-        if action == "toggle":
-            toggle_light()
-        else:
-            print(f"Unknown action: {action}")
-    else:
-        print("No action provided.")
-```
+## Manifest reference
 
-### Step 4: Add Your Icon
-For icons, simply place any `.png` image (e.g., `icon.png`) into your plugin folder alongside your script. 
-Make sure the filename matches the `"icon"` field in your `manifest.json`! TechyPad will automatically load it.
+~~~json
+{
+  "schemaVersion": 2,
+  "id": "com.example.counter",
+  "version": "1.0.0",
+  "name": "Counter",
+  "entry": "index.js",
+  "permissions": [],
+  "actions": [
+    {
+      "id": "count",
+      "name": "Count"
+    }
+  ]
+}
+~~~
 
-* **Pro Tip:** Use `%BUTTON_ID%` in your `manifest.json` command if you need to pass exactly which button was pressed on the physical deck to your script!
+Use exactly these fields. Keep the permanent plugin ID stable and choose your own
+lowercase reverse-domain name with at least three parts. Use numeric major.minor.patch
+versions. Each of the 1–100 actions needs a unique ID starting with a lowercase
+letter followed by lowercase letters, digits, underscores or hyphens (64 characters
+maximum). Names must be nonblank and at most 80 characters. Leave permissions empty.
 
----
+## Use the library in development tools
 
-## 2. Native C++ Plugins (The Power Way)
+Run this from a separate Node.js module alongside the counter directory.
+Keep SDK imports outside the plugin handler.
 
-If you need advanced features like a custom configuration window or real-time status updates (like Home Assistant or OBS), you need to create a Native Plugin using C++ and Qt 6.x. 
+~~~js
+import { readFileSync } from 'node:fs'
+import { validateManifest, simulate } from '@techypad/sdk'
 
-### Development Workflow
-1. Develop your plugin locally using CMake and MSVC.
-2. Embed all assets (like icons) using the **Qt Resource System (QRC)** with a unique prefix (e.g., `/com.yourname.yourplugin`).
-3. Inherit from `IPlugin` and export your plugin using `Q_EXPORT_PLUGIN2`.
+const manifest = JSON.parse(readFileSync('counter/manifest.json', 'utf8'))
+validateManifest(manifest)
+await simulate('counter', { watch: true })
+~~~
 
-### Publishing Native Plugins
-As per our security policy, **do not package your `.dll` for distribution**. 
-Instead:
-1. Push your plugin's source code to a public GitHub repository.
-2. Submit your repository link to [submit.techypad.in](https://submit.techypad.in).
-3. The TechyPad admin team will review the code for malicious activity.
-4. If approved, we will securely compile, package, and hash the plugin, making it available on [marketplace.techypad.in](https://marketplace.techypad.in).
+Validation throws for an invalid manifest. TypeScript consumers can use
+`PluginManifest`, `PluginAction`, `PressContext` and `PressHandler`.
 
----
+## Package a version
 
-## 📂 Testing Your Plugins Locally
-While developing, you can test your plugins by placing your folder (or compiled `.dll` for native developers) in:
-`C:\Users\YOURNAME\Desktop\TechyPad\plugins\`
+~~~sh
+npx --offline techypad validate counter
+npx --offline techypad pack counter
+npx --offline techypad pack counter --zip
+~~~
 
-> [!CAUTION]
-> **Developer Mode Required!**
-> By default, TechyPad blocks any unverified or unsigned scripts and plugins for security. To test your plugin locally, you must open the TechyPad settings and toggle **Developer Mode** to **ON**. 
+Validation checks the manifest and JavaScript syntax without running the handler.
+Test behavior separately. Both archives contain only `manifest.json` and `index.js`.
+The default output is `counter/com.example.counter-1.0.0.techypadplugin`.
+Use the ZIP variant for a review form that accepts ZIP files. The CLI refuses to
+overwrite files. Increment the version before packaging a changed release.
 
-Restart TechyPad, and your new actions will appear in the **Button Configuration** menu!
-
-
-## 🌐 TechyPad Ecosystem
-
-The Plugin SDK is just one part of the complete TechyPad development ecosystem. Depending on what you're building, you may also need these repositories:
-
-### 🛠️ TechyPad Setup
-Install drivers, the desktop application, and everything required to get your TechyPad up and running before developing plugins.
-
-➡️ https://github.com/techypad/techy-pad-setup
-
----
-
-### 🎨 TechyPad Icon SDK
-Create beautiful, consistent icons for your plugins with the official icon templates, guidelines, and export tools.
-
-➡️ https://github.com/techypad/TechyPad-Icon-SDK
-
----
-
-⭐ If this SDK helps you build something awesome, consider starring the repository and sharing your plugin with the community!
+The printed SHA-256 identifies the archive. Both files are unsigned.
+Use Developer Mode for testing. Packaging never uploads, signs or publishes a plugin.
