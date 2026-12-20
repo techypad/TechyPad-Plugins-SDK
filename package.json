@@ -1,0 +1,44 @@
+{
+  "name": "@techypad/cli",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Create, validate, simulate and package JavaScript plugins for TechyPad",
+  "license": "MIT",
+  "author": "Jnyananjan Sarkar",
+  "homepage": "https://github.com/techypad/TechyPad-Plugins-SDK#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/techypad/TechyPad-Plugins-SDK.git"
+  },
+  "bugs": {
+    "url": "https://github.com/techypad/TechyPad-Plugins-SDK/issues"
+  },
+  "keywords": [
+    "techypad",
+    "plugin",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "techypad": "cli/techypad.mjs"
+  },
+  "scripts": {
+    "test": "node --test manifest.test.mjs cli/test.mjs simulator/index.test.mjs"
+  },
+  "files": [
+    "cli/techypad.mjs",
+    "cli/archive.mjs",
+    "handler.mjs",
+    "manifest.mjs",
+    "simulator/index.mjs",
+    "simulator/index.d.mts",
+    "example/index.js"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "id": "com.example.counter",
+  "version": "1.0.0",
+  "name": "Counter",
+  "entry": "index.js",
+  "permissions": [],
+  "actions": [
+    {
+      "id": "count",
+      "name": "Count"
+    }
+  ]
+}
