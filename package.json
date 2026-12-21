@@ -2,8 +2,8 @@
   "name": "@techypad/cli",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
-  "description": "Create, validate, simulate and package JavaScript plugins for TechyPad",
+  "version": "0.2.0-beta.0",
+  "description": "Create, validate, preview and package TechyPad plugins and icon packs",
   "license": "MIT",
   "author": "Jnyananjan Sarkar",
   "homepage": "https://github.com/techypad/TechyPad-Plugins-SDK#readme",
@@ -17,7 +17,8 @@
   "keywords": [
     "techypad",
     "plugin",
-    "cli"
+    "cli",
+    "icons"
   ],
   "publishConfig": {
     "access": "public",
@@ -30,7 +31,7 @@
     "techypad": "cli/techypad.mjs"
   },
   "scripts": {
-    "test": "node --test manifest.test.mjs cli/test.mjs simulator/index.test.mjs"
+    "test": "node --test manifest.test.mjs cli/test.mjs simulator/index.test.mjs cli/icons.test.mjs cli/icon-images.test.mjs"
   },
   "files": [
     "cli/techypad.mjs",
@@ -39,6 +40,12 @@
     "manifest.mjs",
     "simulator/index.mjs",
     "simulator/index.d.mts",
-    "example/index.js"
-  ]
+    "example/index.js",
+    "cli/icons.mjs",
+    "cli/icon-images.mjs"
+  ],
+  "dependencies": {
+    "fflate": "0.8.4",
+    "sharp": "0.35.5"
+  }
 }
