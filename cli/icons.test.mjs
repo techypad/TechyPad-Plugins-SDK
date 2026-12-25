@@ -24,6 +24,10 @@ test('icon wizard, validation, previews, optimized output and archive agree', t 
   const m = JSON.parse(read('manifest.json'))
   assert.equal(m.author, 'Demo')
   assert.throws(() => run('pack', 'demo'))
+  run('pack', 'demo', '--zip')
+  assert.deepEqual(read('com.example.midnight-1.0.0.zip'), read('com.example.midnight-1.0.0.techypadiconpack'))
+  writeFileSync(join(folder, 'manifest.json'), JSON.stringify({...m, version:'1.0.1000000'}))
+  assert.throws(() => run('validate', 'demo'), /Check id/)
   m.states.sound[1] = 'missing.png'
   writeFileSync(join(folder, 'manifest.json'), JSON.stringify(m))
   assert.throws(() => run('validate', 'demo'), /distinct output PNG/)

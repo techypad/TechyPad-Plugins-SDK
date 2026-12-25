@@ -10,7 +10,7 @@ const limit = 15 * 1024 * 1024
 function check(m) {
   if (!m || typeof m.id !== 'string' || m.id.length > 128 ||
       !/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*){2,}$/.test(m.id) ||
-      typeof m.version !== 'string' || !/^(0|[1-9]\d{0,8})(\.(0|[1-9]\d{0,8})){2}$/.test(m.version) ||
+      typeof m.version !== 'string' || !/^(0|[1-9]\d{0,5})(\.(0|[1-9]\d{0,5})){2}$/.test(m.version) ||
       ![m.name, m.author].every(x => typeof x === 'string' && x.trim() && x.length <= 80 && !/[\x00-\x1f<>]/.test(x)) ||
       !['black', 'transparent'].includes(m.background) || !m.states || typeof m.states !== 'object' ||
       Array.isArray(m.states) || Object.keys(m).length !== 6)
@@ -30,7 +30,8 @@ function save(path, bytes) {
 export async function iconCommand([action, ...args], wizard) {
   const string = { type: 'string' }
   const { values, positionals } = parseArgs({ args, allowPositionals: true,
-    options: action === 'create' ? { yes: { type: 'boolean' }, name: string, id: string, author: string, background: string } : {} })
+    options: action === 'create' ? { yes: { type: 'boolean' }, name: string, id: string, author: string, background: string } :
+      action === 'pack' ? { zip: { type: 'boolean' } } : {} })
   if (positionals.length > 1) throw new Error('Expected one icon pack folder')
   if (action === 'create') return wizard(values.yes, async ask => {
     console.log('TechyPad icon pack wizard')
@@ -68,7 +69,7 @@ export async function iconCommand([action, ...args], wizard) {
   let size = 0
   for (const file of names) {
     const key = file.slice(0, file.lastIndexOf('.'))
-    if (!stem.test(key) || !/\.(png|jpe?g|svg)$/i.test(file) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(key))
+    if (!stem.test(key) || !/\.(png|jpe?g|svg)$/i.test(file) || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/.test(key))
       throw new Error('Invalid icon filename: ' + file)
     const name = key + '.png'
     if (icons.has(name)) throw new Error('Duplicate icon: ' + name)
@@ -90,7 +91,7 @@ export async function iconCommand([action, ...args], wizard) {
   if (bytes.length > limit) throw new Error('Icon pack exceeds 15 MiB')
   if (action === 'validate') return console.log('Valid pack:', icons.size, 'icons')
   if (action === 'pack') {
-    const path = join(folder, m.id + '-' + m.version + '.techypadiconpack')
+    const path = join(folder, m.id + '-' + m.version + (values.zip ? '.zip' : '.techypadiconpack'))
     save(path, bytes)
     return console.log('Unsigned pack', path, 'SHA-256', createHash('sha256').update(bytes).digest('hex'))
   }

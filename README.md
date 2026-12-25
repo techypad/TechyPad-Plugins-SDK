@@ -149,6 +149,7 @@ node cli/techypad.mjs icon validate midnight
 node cli/techypad.mjs icon preview midnight
 node cli/techypad.mjs icon optimize midnight
 node cli/techypad.mjs icon pack midnight
+node cli/techypad.mjs icon pack midnight --zip
 ~~~
 
 Run `node cli/techypad.mjs icon create` for prompts. Choose a permanent ID
@@ -170,7 +171,7 @@ assignment of each state.
 - Optimize centers images on 256 x 256 PNG canvases in `optimized/`.
 - Pack converts directly from source and writes an unsigned
   `.techypadiconpack` archive up to 15 MiB with its SHA-256 printed separately.
-  Only the manifest and optimized icons are included.
+  Use --zip for marketplace submission. Both formats contain the same manifest and optimized icons. Each version component has at most six digits.
 
 Source files stay intact. Move existing output folders before regenerating.
 Increment the manifest version before packing a changed release. No account,

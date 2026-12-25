@@ -73,7 +73,8 @@ const help = `TechyPad plugin CLI
   techypad dev [folder]
   techypad pack [folder] [--zip]
   techypad icon create [folder] [--name NAME --author AUTHOR --id ID --background black|transparent --yes]
-  techypad icon validate|preview|optimize|pack [folder]
+  techypad icon validate|preview|optimize [folder]
+  techypad icon pack [folder] [--zip]
 
 Run create for the guided wizard. Use --yes for unattended setup.
 Use dev only with trusted local code. Pack creates an unsigned file offline.`
