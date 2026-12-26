@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto'
 import { validateManifest } from '../manifest.mjs'
 import { archive } from './archive.mjs'
 
-async function create(folder, options) {
-  const rl = options.yes ? null : createInterface({ input: process.stdin, output: process.stdout })
+async function wizard(yes, configure) {
+  const rl = yes ? null : createInterface({ input: process.stdin, output: process.stdout })
   const lines = rl?.[Symbol.asyncIterator]()
   async function ask(label, fallback) {
     if (!rl) return fallback
@@ -18,8 +18,16 @@ async function create(folder, options) {
     if (done) throw new Error('Creation cancelled. Use --yes to accept defaults.')
     return value.trim() || fallback
   }
-  console.log('TechyPad plugin wizard')
   try {
+    return await configure(ask)
+  } finally {
+    rl?.close()
+  }
+}
+
+async function create(folder, options) {
+  console.log('TechyPad plugin wizard')
+  return wizard(options.yes, async ask => {
     folder ??= await ask('Project folder', 'counter')
     const name = options.name ?? await ask('Plugin name', 'Counter')
     const id = options.id ?? await ask('Permanent plugin ID', 'com.example.counter')
@@ -34,9 +42,7 @@ async function create(folder, options) {
     console.log('Created', resolve(folder))
     console.log('In this folder, run techypad validate, then techypad dev for the local simulator.')
     console.log('In TechyPad, open Settings > Developer, enable Developer Mode and choose Link project.')
-  } finally {
-    rl?.close()
-  }
+  })
 }
 
 function check(folder) {
@@ -66,6 +72,9 @@ const help = `TechyPad plugin CLI
   techypad validate [folder]
   techypad dev [folder]
   techypad pack [folder] [--zip]
+  techypad icon create [folder] [--name NAME --author AUTHOR --id ID --background black|transparent --yes]
+  techypad icon validate|preview|optimize [folder]
+  techypad icon pack [folder] [--zip]
 
 Run create for the guided wizard. Use --yes for unattended setup.
 Use dev only with trusted local code. Pack creates an unsigned file offline.`
@@ -76,6 +85,10 @@ async function run() {
     return console.log(help)
   if (command === '--version' || command === '-v')
     return console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
+  if (command === 'icon') {
+    const { iconCommand } = await import('./icons.mjs')
+    return iconCommand(args, wizard)
+  }
   const { values, positionals } = parseArgs({ args, allowPositionals: true,
     options: command === 'create' ? { name: { type: 'string' }, id: { type: 'string' }, yes: { type: 'boolean' } } :
       command === 'pack' ? { zip: { type: 'boolean' } } : {} })

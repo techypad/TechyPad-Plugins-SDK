@@ -13,6 +13,7 @@ From the root of the [SDK repository](https://github.com/techypad/TechyPad-Plugi
 build both local archives without publishing. Start with a fresh checkout.
 
 ~~~sh
+npm ci --ignore-scripts
 npm test
 node stage-sdk.mjs .sdk-preview
 npm pack --offline --ignore-scripts
@@ -20,17 +21,16 @@ npm pack ./.sdk-preview --offline --ignore-scripts
 ~~~
 
 The simulator tests skip when the desktop helper is unavailable. Copy the two
-archives into a new directory and use the commands below. After the public beta
-is released, you can instead install with
+archives into a new directory and use the commands below. For plugin commands only, install the published 0.1.0 packages with
 `npm install --save-dev @techypad/cli@beta @techypad/sdk@beta`.
 
 ## Create your first plugin
 
 Use Node.js 24 and the two local preview archives in an empty directory.
-Neither package requires registry access. The CLI works without the optional SDK library.
+The first install needs npm access for image dependencies. The CLI works without the optional SDK library.
 
 ~~~sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./techypad-cli-0.1.0.tgz ./techypad-sdk-0.1.0.tgz
+npm install --ignore-scripts --no-audit --no-fund ./techypad-cli-0.2.0-beta.0.tgz ./techypad-sdk-0.2.0-beta.0.tgz
 npx --offline techypad create
 ~~~
 
@@ -136,3 +136,43 @@ overwrite files. Increment the version before packaging a changed release.
 
 The printed SHA-256 identifies the archive. Both files are unsigned.
 Use Developer Mode for testing. Packaging never uploads, signs or publishes a plugin.
+
+## Icon packs (source preview)
+
+These commands require the local CLI preview. The published 0.1.0 CLI only
+supports plugins. From a checkout of the preview, use Node.js 24 and run
+`npm ci --ignore-scripts` in the directory containing the CLI package.json.
+
+~~~sh
+node cli/techypad.mjs icon create midnight --yes --author "Studio" --id com.example.midnight
+node cli/techypad.mjs icon validate midnight
+node cli/techypad.mjs icon preview midnight
+node cli/techypad.mjs icon optimize midnight
+node cli/techypad.mjs icon pack midnight
+node cli/techypad.mjs icon pack midnight --zip
+~~~
+
+Run `node cli/techypad.mjs icon create` for prompts. Choose a permanent ID
+you own. The example has two white outline icons. Replace the files in
+`icons/` with 1-200 PNG, JPEG or simple SVG images. Use unique lowercase
+stems starting with a letter, followed by letters, digits, - or _ (64 characters
+total). Avoid reserved Windows names. Maximum 4 MiB and 16 megapixels per
+image. SVG is limited to 256 KiB of simple ASCII geometry without scripts,
+references, styles or transforms.
+
+Set `background` to `black` or `transparent` in manifest.json. Name state
+pairs using the converted filenames, for example
+`"states": {"sound": ["mute.png", "unmute.png"]}`. For static icons use
+`"states": {}`. Pairs describe two images. Existing apps may require manual
+assignment of each state.
+
+- Preview renders the first nine icons in filename order as approximate
+  desktop and device sheets in `previews/`.
+- Optimize centers images on 256 x 256 PNG canvases in `optimized/`.
+- Pack converts directly from source and writes an unsigned
+  `.techypadiconpack` archive up to 15 MiB with its SHA-256 printed separately.
+  Use --zip for marketplace submission. Both formats contain the same manifest and optimized icons. Each version component has at most six digits.
+
+Source files stay intact. Move existing output folders before regenerating.
+Increment the manifest version before packing a changed release. No account,
+upload, signing key or connected device is required.
